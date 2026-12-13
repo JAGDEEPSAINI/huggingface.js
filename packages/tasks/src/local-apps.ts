@@ -264,7 +264,33 @@ const snippetLocalAI = (model: ModelData, filepath?: string): LocalAppSnippet[] 
 		},
 	];
 };
+const snippetMagnitude = (model: ModelData, filepath?: string): LocalAppSnippet[] => {
+	const modelRef = `${model.id}${getQuantTag(filepath)}`;
+	const commands = [
+		[
+			"# Download the model from Hugging Face:",
+			`magnitude models pull "${modelRef}"`,
+		].join("\n"),
+		[
+			"# Load the model and start the local server (port 10100):",
+			`magnitude models load "${modelRef}"`,
+			"magnitude serve",
+		].join("\n"),
+	];
 
+	return [
+		{
+			title: "Install (macOS, Linux)",
+			setup: "curl -fsSL https://magnitude.dev/install.sh | sh",
+			content: commands,
+		},
+		{
+			title: "Install (Windows PowerShell)",
+			setup: "irm https://magnitude.dev/install.ps1 | iex",
+			content: commands,
+		},
+	];
+};
 const snippetVllm = (model: ModelData): LocalAppSnippet[] => {
 	const messages = getModelInputSnippet(model) as ChatCompletionInputMessage[];
 
@@ -626,6 +652,18 @@ export const LOCAL_APPS = {
 		mainTask: "text-generation",
 		displayOnModelPage: isLlamaCppGgufModel,
 		snippet: snippetNodeLlamaCppCli,
+	},
+	magnitude: {
+		prettyLabel: "Magnitude",
+		docsUrl: "https://docs.magnitude.dev",
+		links: [
+			{ label: "Download Desktop App", url: "https://magnitude.dev/download" },
+			{ label: "GitHub", url: "https://github.com/magnitudedev/magnitude" },
+		],
+		mainTask: "text-generation",
+		displayOnModelPage: (model) =>
+			isLlamaCppGgufModel(model) && !isEmbeddingModel(model),
+		snippet: snippetMagnitude,
 	},
 	vllm: {
 		prettyLabel: "vLLM",
